@@ -38,11 +38,11 @@ and dead end, is in [`docs/design-journal.docx`](docs/design-journal.docx).
 |---|---|
 | **What it does** | C++ sketch → flashable image, entirely in the browser, then Web Serial to the board |
 | **Compile time** | about 13 s for a blink sketch in a Chromium Worker (about 5–7 s of it is the C++ compile) |
-| **First download** | about **17 MB** gzipped, about **24 MB** for a sketch that uses WiFi (the browser caches it); no server work per build |
+| **First download** | about **16 MB** gzipped, about **23 MB** for a sketch that uses WiFi (the browser caches it); no server work per build |
 | **Needs** | Chrome or Edge (Web Serial), an ESP32-S3 board, and memory for the compiler's 256 MB WebAssembly heap (untested on low-memory devices) |
 | **Board profile** | SparkFun ESP32-S3 Thing Plus, Arduino-ESP32 core 3.3.12 (other boards need their own profile) |
-| **Covers** | Arduino core, `Serial`, GPIO, PWM, ADC, RGB LED, tone, the C++ standard library, **WiFi, HTTP and HTTPS clients, a web server with mDNS, BLE, Wire (I2C), SPI, Preferences** |
-| **Doesn't cover yet** | other Arduino libraries (MQTT, SD cards, displays...) and sketches of more than one file (see [WiFi and Bluetooth](#wifi-and-bluetooth)) |
+| **Covers** | Arduino core, `Serial`, GPIO, PWM, ADC, RGB LED, tone, the C++ standard library, **WiFi, HTTP and HTTPS clients, BLE** |
+| **Doesn't cover yet** | other Arduino libraries (web servers, MQTT, SD cards...) and sketches of more than one file (see [WiFi and Bluetooth](#wifi-and-bluetooth)) |
 
 ## How it works
 

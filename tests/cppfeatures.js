@@ -87,6 +87,14 @@ test('.ino: Arduino.h first, prototypes for functions defined after use, #line k
   assert.ok(out.includes('void flash(int times, unsigned long ms);'));
   assert.ok(out.includes('#line 1 "blink.ino"\nint n = 0;'));
 });
+test('.ino: pointer parameters get prototypes; your own types are left alone', () => {
+  const out = inoToCpp('x', 'float avg(float* a, int n) { return 0; }\nMyType odd(MyType t) { return t; }\n');
+  assert.ok(out.includes('float avg(float* a, int n);'));
+  assert.ok(!/MyType odd\(MyType t\);/.test(out));
+});
+test('.ino: if/for/while are not functions', () => {
+  const pre = inoToCpp('x', 'void loop() {\n  if (a) {\n  }\n  while (b) {\n  }\n}\n').split('#line')[0];
+  assert.ok(!/\b(if|while|for)\s*\(/.test(pre));
 test('.ino: pointer parameters and library types get prototypes; types the sketch defines are left alone', () => {
   const src = ['float avg(float* a, int n) { return 0; }', 'struct P { int x; };', 'void use(P p) {}', ''].join('\n');
   const out = inoToCpp('x', src);
