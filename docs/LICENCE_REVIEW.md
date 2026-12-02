@@ -52,8 +52,10 @@ bundles contain be redistributed, and on what terms?**
 | Toolchain C and C++ libraries | `libc`, `libm`, `libnewlib` (newlib: BSD); `libstdc++`, `libgcc` (GPL-3.0 with the GCC Runtime Library Exception) | the ESP-IDF page and GCC's licence |
 | Arduino core | `core.a` | LGPL-2.1 |
 
-The Arduino libraries in the feature packs (compiled objects and headers): **WiFi, Network, NetworkClientSecure, HTTPClient: LGPL-2.1**
-(with some files carrying no header, so the project licence applies); **BLE: Apache-2.0** (with two MIT files).
+The Arduino libraries in the feature packs (compiled objects and headers), read from the source headers (core 3.3.12): **WiFi, Network,
+NetworkClientSecure, HTTPClient, WebServer, Wire, SPI: LGPL-2.1** (some files carry no header, so the project licence applies; Network has
+one MIT file); **FS: LGPL-2.1 in 3 files and Apache-2.0 in 2**; **BLE: Apache-2.0** (58 of 60 files, with two MIT); **Preferences and Hash:
+Apache-2.0** (every file); **ESPmDNS: MIT** (both files).
 
 ## What redistribution would require
 

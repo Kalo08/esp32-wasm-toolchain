@@ -23,7 +23,15 @@ FEATURES = {
     'wifi': {'libs': ['WiFi', 'Network'], 'build': 'WiFiScan', 'requires': []},
     'http': {'libs': ['HTTPClient', 'NetworkClientSecure'], 'build': 'BasicHttpsClient', 'requires': ['wifi']},
     'ble': {'libs': ['BLE'], 'build': 'BLE_Server', 'requires': []},
+    'wire': {'libs': ['Wire'], 'build': 'WireScan', 'requires': []},
+    'spi': {'libs': ['SPI'], 'build': 'SPI_Multiple_Buses', 'requires': []},
+    'prefs': {'libs': ['Preferences'], 'build': 'StartCounter', 'requires': []},
+    'web': {'libs': None, 'build': 'HelloServer', 'requires': ['wifi']},   # libs: whatever HelloServer compiled beyond WiFi and Network
 }
+FEATURES = {k: v for k, v in FEATURES.items() if k in ('wifi', 'http', 'ble') or os.path.exists(f"{HERE}/build_{v['build']}/done.txt")}
+if 'web' in FEATURES:
+    FEATURES['web']['libs'] = [l for l in gather['HelloServer']['libraries'] if l not in ('WiFi', 'Network')]
+NO_WIFI_SDK = ('ble', 'wire', 'spi', 'prefs')
 
 # 1. the library source folders into the header mirror (headers only are needed there)
 for lib in {l for f in FEATURES.values() for l in f['libs']}:
@@ -114,7 +122,7 @@ for feat, spec in FEATURES.items():
             b = open(src, 'rb').read(); man.append({'p': p, 'o': off, 'n': len(b)}); bf.write(b); off += len(b)
     json.dump(man, open(f'{OUT}/pack-{feat}.json', 'w'))
     manifest[feat] = {'requires': spec['requires'], 'includes': read_by[feat]['includes'], 'objects': objs, 'headers': names,
-                      'sdk': 'sdk-wifi' if feat in ('wifi', 'http') else 'sdk'}
+                      'sdk': 'sdk' if feat in NO_WIFI_SDK else 'sdk-wifi'}
     print(f'{feat}: pack {off / 1e6:.2f} MB ({len(hdrs)} headers, {len(objs)} objects: {raw / 1e6:.2f} MB with debug info, {stripped / 1e6:.2f} MB stripped)', flush=True)
 
 json.dump(manifest, open(OUT + '/_features.json', 'w'), indent=1)

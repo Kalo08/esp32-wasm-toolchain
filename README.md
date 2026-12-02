@@ -96,10 +96,10 @@ if the WebAssembly tools give the same bytes as the native ones, they're right.
 | `cc1plus.wasm` (the C++ compiler) | 18.1–21 MB | 5–6.5 MB |
 | `as-new.wasm`, `ld-new.wasm` | 1.1, 1.4 MB | 0.4, 0.4 MB |
 | Headers (the 364 files a translated program reads) | 5.7 MB | 0.9 MB |
-| Thin SDK libraries (base, with the BLE members) | 25 MB | about 7.5 MB gzip |
-| WiFi, HTTP and BLE packs (library code and headers, one each) | 1.4, 2.2, 2.0 MB | 0.3, 0.4, 0.4 MB |
-| Larger SDK variant, used only by WiFi sketches (replaces the base SDK) | 45 MB | 13.7 MB gzip |
-| **Download in total** | about 50 MB | **about 16 MB gzipped, about 23 MB with WiFi** |
+| Thin SDK libraries (base, with the BLE, Wire, SPI and Preferences members) | 26 MB | about 7.8 MB gzip |
+| Library packs (code and headers): WiFi, HTTP, BLE, web server, Wire, SPI, Preferences | 1.4, 2.2, 2.0, 0.6, 0.03, 0.03, 0.04 MB | 0.3, 0.4, 0.4, 0.2, under 0.01 MB each |
+| Larger SDK variant, used only by WiFi sketches (replaces the base SDK) | 48 MB | 14.5 MB gzip |
+| **Download in total** | about 50 MB | **about 17 MB gzipped, about 24 MB with WiFi** |
 
 For comparison the whole ESP32-S3 SDK is 243 MB of libraries (67 MB gzipped); a blink needs 22.6 MB of it.
 
@@ -168,7 +168,10 @@ The compiler is the full Espressif one, so this is a packaging question: which l
   partition table is flashed (1,310,720 bytes for the app), which fits all three examples (the largest is 1.03 MB); a larger
   program would need another partition table. The packs and the SDK bundle hold Espressif's precompiled library code: its licence is stated as Apache-2.0, but the Arduino
   package that ships it states none, so read the [licence review](docs/LICENCE_REVIEW.md) before you publish them.
-- **Not covered:** other Arduino libraries (a web server, MQTT, SD...) and sketches of more than one file. A sketch using one gets
+- **Also covered, with the same checks:** Wire (I2C), SPI, Preferences, and a web server with mDNS (Arduino's `WireScan`,
+  `SPI_Multiple_Buses`, `StartCounter` and `HelloServer` examples build to exactly the Arduino IDE's sizes and differ only in the same
+  timestamp, hash and checksum bytes). None of these has run on a board.
+- **Not covered:** other Arduino libraries (MQTT, SD, displays...) and sketches of more than one file. A sketch using one gets
   a message naming the library.
 
 ## Build the toolchain

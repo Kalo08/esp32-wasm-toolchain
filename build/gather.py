@@ -14,8 +14,11 @@ def norm(p):
 
 
 out = {}
-for name in ('WiFiScan', 'BasicHttpsClient', 'BLE_Server'):
+BUILDS = ('WiFiScan', 'BasicHttpsClient', 'BLE_Server', 'WireScan', 'SPI_Multiple_Buses', 'StartCounter', 'HelloServer')
+for name in BUILDS:
     d = os.path.join(HERE, 'build_' + name)
+    if not os.path.exists(os.path.join(d, 'done.txt')):
+        print(name, 'not built: skipped'); continue
     cache = json.load(open(os.path.join(d, 'includes.cache')))
     incs = []
     for e in cache:

@@ -62,7 +62,9 @@ base_maps = [m for m in base_maps if not m.endswith('.thin.map')]
 print('base sample maps:', [os.path.basename(m) for m in base_maps], flush=True)
 base = union(*[members_used(m) for m in base_maps])
 native = {n: members_used(f"{gather[n]['dir']}/{n}.ino.map") for n in gather}
-sdk_base = union(base, native['BLE_Server'])
+# the base SDK also covers the libraries that need no WiFi; the larger one covers everything
+NO_WIFI = [n for n in ('BLE_Server', 'WireScan', 'SPI_Multiple_Buses', 'StartCounter') if n in native]
+sdk_base = union(base, *[native[n] for n in NO_WIFI])
 sdk_wifi = union(base, *native.values())
 size = lambda u: sum(len(v) for v in u.values())
 print(f'members: base {size(base)}, base+BLE {size(sdk_base)}, everything {size(sdk_wifi)}', flush=True)
@@ -167,8 +169,9 @@ checks = []
 for s in ['blink', 'sensors', 'text_and_functions', 'rgb', 'io']:      # base samples: our own objects, vs their full links
     checks.append((s, ld_base, TB, [f'/root/work/prof/{s}.o'], f'/root/work/prof/{s}.full.elf'))
     checks.append((s + '@wifi', ld_wifi, TW, [f'/root/work/prof/{s}.o'], f'/root/work/prof/{s}.full.elf'))
-checks.append(('BLE_Server', ld_base, TB, gather['BLE_Server']['objects'], f"{gather['BLE_Server']['dir']}/BLE_Server.ino.elf"))
-for n in ('WiFiScan', 'BasicHttpsClient', 'BLE_Server'):
+for n in NO_WIFI:
+    checks.append((n, ld_base, TB, gather[n]['objects'], f"{gather[n]['dir']}/{n}.ino.elf"))
+for n in gather:
     checks.append((n + '@wifi', ld_wifi, TW, gather[n]['objects'], f"{gather[n]['dir']}/{n}.ino.elf"))
 def image_check(elf, ref):
     # the native Arduino builds compiled their own copy of the core at another time, so their ELFs carry other build

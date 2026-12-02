@@ -98,14 +98,15 @@ That's what `src/cppworker.js` loads from `base`.
 ## Step 5 — WiFi, HTTP and BLE packs
 
 For libraries beyond the Arduino core, the native Arduino build of an example is the reference: its objects, its linker map and its ELF.
-Build the examples natively for the same board (WiFiScan, BasicHttpsClient and BLE Server here), then:
+Build the examples natively for the same board (WiFiScan, BasicHttpsClient, BLE Server, WireScan, SPI_Multiple_Buses, StartCounter and
+HelloServer here; `native_one.ps1` does one build in its own copy of the cached build folder), then:
 
 | Script | What it does |
 |---|---|
 | `gather.py` | from each native build: the library include folders (`includes.cache`) and the link's input objects in order (the map's `LOAD` lines) |
 | `verify_link.py` | rebuilds each program's link command from blink's with those objects and links against the **full** SDK: the ELF must equal the native one (it did, for all three) |
-| `build_packs.py` | the union of SDK archive members used, then two thin SDK variants (`sdk` = base + BLE, `sdk-wifi` = everything), each re-linked against every program. Base samples must be byte-identical; the native examples are compared as flash images, because their own copy of the core was compiled at another time (`image_diff.mjs` allows only the build-timestamp bytes plus the checksum and digest to differ) |
-| `build_libpacks.py` | for each feature (`wifi`, `http`, `ble`): the headers the sample reads plus every header in the library's source folders, and the library objects linked in the native order, debug info stripped with `objcopy` |
+| `build_packs.py` | the union of SDK archive members used, then two thin SDK variants (`sdk` = base + the libraries that need no WiFi: BLE, Wire, SPI, Preferences; `sdk-wifi` = everything), each re-linked against every program. Base samples must be byte-identical; the native examples are compared as flash images, because their own copy of the core was compiled at another time (`image_diff.mjs` allows only the build-timestamp bytes plus the checksum and digest to differ) |
+| `build_libpacks.py` | for each feature (`wifi`, `http`, `ble`, `wire`, `spi`, `prefs`, `web`): the headers the sample reads plus every header in the library's source folders, and the library objects linked in the native order, debug info stripped with `objcopy` |
 | `finalize_profile.py`, `41_post_profile.sh`, `post_manifest.py` | add the `features` section to `args.json`, install the packs, compress, and write `manifest.json` |
 | `phase0.sh`, `trace_reads.cjs` | an experiment, not part of the build: which byte ranges of each library the linker really reads (used to judge loading libraries on demand) |
 

@@ -95,6 +95,30 @@ test('.ino: pointer parameters get prototypes; your own types are left alone', (
 test('.ino: if/for/while are not functions', () => {
   const pre = inoToCpp('x', 'void loop() {\n  if (a) {\n  }\n  while (b) {\n  }\n}\n').split('#line')[0];
   assert.ok(!/\b(if|while|for)\s*\(/.test(pre));
+test('.ino: pointer parameters and library types get prototypes; types the sketch defines are left alone', () => {
+  const src = ['float avg(float* a, int n) { return 0; }', 'struct P { int x; };', 'void use(P p) {}', ''].join('\n');
+  const out = inoToCpp('x', src);
+  assert.ok(out.includes('float avg(float* a, int n);'));
+  assert.ok(!/void use\(P p\);/.test(out));
+});
+test("prototypes go after the sketch's own #include lines, so library types are known (the SPI example)", () => {
+  const src = ['#include <SPI.h>', '#define X 1', 'static const int c = 1;', 'SPIClass * vspi = NULL;', 'void setup() {', '}',
+    'void loop() {', '  spiCommand(vspi, 5);', '}', 'void spiCommand(SPIClass *spi, byte data) {', '}', ''].join('\n');
+  const out = inoToCpp('spi', src);
+  const inc = out.indexOf('#include <SPI.h>'), proto = out.indexOf('void spiCommand(SPIClass *spi, byte data);'), first = out.indexOf('static const int c');
+  assert.ok(inc >= 0 && proto > inc && proto < first, 'order: include, prototype, first declaration');
+  assert.ok(out.includes('#line 3 "spi.ino"\nstatic const int c'), "a #line puts error messages back on the sketch's own lines");
+});
+test('.ino: a continued #define stays with the preprocessor lines; a leading comment is kept', () => {
+  const src = ['/* header', '   comment */', '#define A(x) \\', '  (x + 1)', 'int v = A(1);', 'void setup() {', '}', ''].join('\n');
+  const out = inoToCpp('x', src);
+  assert.ok(out.indexOf('void setup();') < out.indexOf('int v = A(1);'));
+  assert.ok(out.indexOf('(x + 1)') < out.indexOf('void setup();'));
+});
+test('.ino: if/for/while are not functions', () => {
+  const out = inoToCpp('x', 'void loop() {\n  if (a) {\n  }\n  while (b) {\n  }\n}\n');
+  const protos = out.split('\n').filter(l => /^\w.*\);$/.test(l));
+  assert.deepEqual(protos, ['void loop();']);
 });
 
 if (failures.length) { console.log(failures.join('\n')); console.log(`${passed} passed, ${failures.length} FAILED`); process.exit(1); }

@@ -78,6 +78,8 @@ Measured from the linker map of a native build (members actually linked, not who
 | WiFiScan (Arduino example) | 842,928 bytes | 66 | 42.1 MB (of 88.9 MB) | 12.9 MB (7.9 MB xz) |
 | BasicHttpsClient (WiFi and TLS) | 1,028,704 bytes | 66 | 42.4 MB | 13.0 MB (7.9 MB xz) |
 | BLE Server | 561,968 bytes | 49 | 23.2 MB (of 71.3 MB) | 7.0 MB (4.2 MB xz) |
+| WireScan, SPI_Multiple_Buses, StartCounter | 299,456 / 279,216 / 282,832 bytes | about 50 each | close to blink | close to blink |
+| HelloServer (web server, mDNS, WiFi) | 918,768 bytes | WiFi-class | included in the union below | included in the union below |
 | Union of WiFi, HTTPS and BLE | | 68 | 47.1 MB | 14.5 MB (8.5 MB xz) |
 
 TLS adds only about 0.3 MB on top of WiFi; BLE adds about 0.6 MB on top of blink. The Arduino libraries' own compiled code is separate:

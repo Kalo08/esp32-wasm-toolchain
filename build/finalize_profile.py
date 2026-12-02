@@ -9,7 +9,7 @@ pack-<feature>.*, and checks that every archive the link line names exists in bo
 import json, os, shutil, sys
 
 SRC, DST = sys.argv[1], sys.argv[2]
-LABELS = {'wifi': 'WiFi', 'http': 'HTTP and HTTPS clients', 'ble': 'BLE'}
+LABELS = {'wifi': 'WiFi', 'http': 'HTTP and HTTPS clients', 'ble': 'BLE', 'wire': 'Wire (I2C)', 'spi': 'SPI', 'prefs': 'Preferences', 'web': 'web server and mDNS'}
 
 args = json.load(open(DST + '/args.json'))
 feats = json.load(open(SRC + '/_features.json'))
